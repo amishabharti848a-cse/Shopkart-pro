@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopKart Pro - Customer & Seller App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #f1f3f6; color: #212121; padding-bottom: 70px; }
+    
+    /* Header */
+    .header { background: #2874f0; color: white; padding: 12px 14px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .header.seller-theme { background: #1e293b; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .logo { font-size: 19px; font-weight: 800; font-style: italic; display: flex; align-items: center; gap: 5px; }
+    .logo span { color: #ffe500; }
+    .mode-btn { background: #ffe500; color: #000; border: none; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    .search-bar { width: 100%; padding: 9px 12px; border-radius: 6px; border: none; font-size: 14px; outline: none; }
+
+    /* Categories & Banner */
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; background: white; border-bottom: 1px solid #e0e0e0; }
+    .cat-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #ddd; background: #f8f9fa; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .cat-btn.active { background: #2874f0; color: white; border-color: #2874f0; }
+    .banner { margin: 12px 14px; background: linear-gradient(135deg, #ff512f, #dd2476); color: white; padding: 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .code-tag { background: #ffe500; color: #000; padding: 4px 8px; border-radius: 4px; font-weight: 800; font-size: 12px; }
+
+    /* Product Grid */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 14px; }
+    .card { background: white; border-radius: 10px; padding: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+    .wish-icon { position: absolute; top: 8px; right: 8px; font-size: 18px; cursor: pointer; background: rgba(255,255,255,0.9); border-radius: 50%; padding: 2px 5px; }
+    .prod-img { font-size: 46px; text-align: center; padding: 12px 0; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px; }
+    .prod-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+    .rating { background: #388e3c; color: white; font-size: 11px; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 6px; font-weight: 700; }
+    .price-row { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
+    .price { font-size: 15px; font-weight: 800; }
+    .mrp { font-size: 11px; color: #878787; text-decoration: line-through; }
+    .off { font-size: 11px; color: #388e3c; font-weight: 700; }
+    .add-btn { width: 100%; padding: 8px; background: #ff9f00; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; }
+
+    /* Views */
+    .view { display: none; padding: 14px; }
+    .view.active { display: block; }
+    .section-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+    .item-box { background: white; padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ccc; background: #f8f9fa; font-weight: bold; cursor: pointer; }
+
+    /* Bill & Form */
+    .box-card { background: white; padding: 14px; border-radius: 10px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .form-input { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; margin-bottom: 8px; }
+    .row-2 { display: flex; gap: 8px; }
+    .primary-btn { width: 100%; padding: 11px; background: #fb641b; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .blue-btn { background: #2874f0; }
+    .bill-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+    .total-row { font-weight: 800; font-size: 16px; border-top: 1px dashed #ccc; padding-top: 8px; margin-top: 6px; }
+
+    /* Seller Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-card { background: white; padding: 10px; border-radius: 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .stat-val { font-size: 17px; font-weight: 800; color: #2874f0; }
+    .stat-lbl { font-size: 11px; color: #666; margin-top: 2px; }
+    .del-prod { background: #fee2e2; color: #dc2626; border: none; padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .status-btn { background: #dcfce7; color: #16a34a; border: none; padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+
+    /* Bottom Nav */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid #ddd; padding: 8px 0; z-index: 100; }
+    .nav-item { flex: 1; text-align: center; font-size: 11px; color: #666; cursor: pointer; font-weight: 600; position: relative; }
+    .nav-item.active { color: #2874f0; }
+    .nav-icon { font-size: 19px; display: block; margin-bottom: 2px; }
+    .badge { position: absolute; top: -2px; right: 26%; background: #ff3f6c; color: white; font-size: 10px; padding: 1px 5px; border-radius: 10px; }
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #212121; color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; display: none; z-index: 200; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <div class="header" id="mainHeader">
+    <div class="top-bar">
+      <div class="logo" id="appLogo">🛍️ Shop<span>Kart</span></div>
+      <button class="mode-btn" onclick="toggleMode()" id="modeSwitchBtn">🏪 Seller Mode</button>
+    </div>
+    <input type="text" class="search-bar" id="searchInput" oninput="renderProducts()" placeholder="Search products, gadgets, fashion...">
+  </div>
+
+  <!-- CUSTOMER VIEWS -->
+  <div id="homeView" class="view active" style="padding:0;">
+    <div class="cats">
+      <button class="cat-btn active" onclick="filterCat('All', this)">All</button>
+      <button class="cat-btn" onclick="filterCat('Electronics', this)">🎧 Electronics</button>
+      <button class="cat-btn" onclick="filterCat('Fashion', this)">👟 Fashion</button>
+      <button class="cat-btn" onclick="filterCat('Gadgets', this)">⌚ Gadgets</button>
+    </div>
+    <div class="banner">
+      <div><h3 style="font-size:16px;">Student Mega Sale! 🎉</h3><p style="font-size:12px;">Flat 20% OFF on all items</p></div>
+      <div class="code-tag">CODE: CSE20</div>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+
+  <div id="wishView" class="view">
+    <div class="section-title">❤️ My Wishlist</div>
+    <div class="grid" id="wishGrid" style="padding:0;"></div>
+  </div>
+
+  <div id="cartView" class="view">
+    <div class="section-title">🛒 My Shopping Cart</div>
+    <div id="cartList"></div>
+    <div class="box-card" id="billBox" style="display:none;">
+      <div class="row-2" style="margin-bottom:10px;">
+        <input type="text" id="couponInput" class="form-input" style="margin:0;" placeholder="Coupon (Try: CSE20)">
+        <button class="primary-btn blue-btn" style="width:auto; padding:0 16px;" onclick="applyCoupon()">Apply</button>
+      </div>
+      <div class="bill-row"><span>Item Total</span><span id="subTotal">₹0</span></div>
+      <div class="bill-row" style="color:#388e3c;"><span>Discount (CSE20)</span><span id="discountAmt">-₹0</span></div>
+      <div class="bill-row"><span>Delivery</span><span style="color:#388e3c;">FREE</span></div>
+      <div class="bill-row total-row"><span>Total Payable</span><span id="finalTotal">₹0</span></div>
+      <button class="primary-btn" style="margin-top:10px;" onclick="placeOrder()">Place Order Now 🚀</button>
+    </div>
+  </div>
+
+  <div id="ordersView" class="view">
+    <div class="section-title">📦 My Orders</div>
+    <div id="ordersList"></div>
+  </div>
+
+  <!-- SELLER DASHBOARD VIEW -->
+  <div id="sellerView" class="view">
+    <div class="section-title">📊 Seller Business Dashboard</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="statRev">₹0</div><div class="stat-lbl">Total Sales</div></div>
+      <div class="stat-card"><div class="stat-val" id="statOrd">0</div><div class="stat-lbl">Orders</div></div>
+      <div class="stat-card"><div class="stat-val" id="statProd">0</div><div class="stat-lbl">Products</div></div>
+    </div>
+
+    <div class="box-card">
+      <h4 style="margin-bottom:10px;">➕ Add New Product to Store</h4>
+      <input type="text" id="pName" class="form-input" placeholder="Product Name (e.g. Boat Earbuds)">
+      <div class="row-2">
+        <input type="number" id="pPrice" class="form-input" placeholder="Selling Price (₹)">
+        <input type="number" id="pMrp" class="form-input" placeholder="MRP (₹)">
+      </div>
+      <div class="row-2">
+        <select id="pCat" class="form-input">
+          <option value="Electronics">🎧 Electronics</option>
+          <option value="Fashion">👟 Fashion</option>
+          <option value="Gadgets">⌚ Gadgets</option>
+        </select>
+        <select id="pIcon" class="form-input">
+          <option value="📱">📱 Mobile</option>
+          <option value="🎧">🎧 Audio</option>
+          <option value="⌚">⌚ Watch</option>
+          <option value="👟">👟 Shoes</option>
+          <option value="💻">💻 Laptop</option>
+        </select>
+      </div>
+      <button class="primary-btn blue-btn" onclick="addNewProduct()">Publish Product Live 🚀</button>
+    </div>
+    <div class="section-title">📦 Customer Orders</div>
+    <div id="sellerOrdersList"></div>
+    <div class="section-title" style="margin-top:14px;">🏪 Manage Inventory</div>
+    <div id="sellerProdList"></div>
+  </div>
+
+  <div class="toast" id="toast">Updated!</div>
+
+  <div class="bottom-nav" id="customerNav">
+    <div class="nav-item active" onclick="switchTab('homeView', this)"><span class="nav-icon">🏠</span>Home</div>
+    <div class="nav-item" onclick="switchTab('wishView', this)"><span class="nav-icon">❤️</span>Wishlist</div>
+    <div class="nav-item" onclick="switchTab('cartView', this)"><span class="nav-icon">🛒</span>Cart<span class="badge" id="cartBadge">0</span></div>
+    <div class="nav-item" onclick="switchTab('ordersView', this)"><span class="nav-icon">📦</span>Orders</div>
+  </div>
+
+  <script>
+    const defaultProducts = [
+      { id: 1, name: "boAt Rockerz Wireless ANC", cat: "Electronics", price: 1299, mrp: 2990, rating: "4.5 ★", icon: "🎧" },
+      { id: 2, name: "Noise AMOLED Smartwatch", cat: "Gadgets", price: 1799, mrp: 4999, rating: "4.3 ★", icon: "⌚" },
+      { id: 3, name: "Nike Air Running Sneakers", cat: "Fashion", price: 2499, mrp: 4599, rating: "4.6 ★", icon: "👟" },
+      { id: 4, name: "RGB Gaming Keyboard", cat: "Electronics", price: 1499, mrp: 2499, rating: "4.7 ★", icon: "💻" }
+    ];
+    let products = JSON.parse(localStorage.getItem("skProducts")) || defaultProducts;
+    let cart = JSON.parse(localStorage.getItem("skCart")) || [];
+    let wishlist = JSON.parse(localStorage.getItem("skWish")) || [];
+    let orders = JSON.parse(localStorage.getItem("skOrders")) || [];
+    let activeCat = "All", discountApplied = false, isSellerMode = false;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg; t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2000);
+    }
+    function toggleMode() {
+      isSellerMode = !isSellerMode;
+      const h = document.getElementById("mainHeader"), b = document.getElementById("modeSwitchBtn"), n = document.getElementById("customerNav"), s = document.getElementById("searchInput");
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      if (isSellerMode) {
+        h.classList.add("seller-theme"); document.getElementById("appLogo").innerHTML = "🏪 Seller<span>Hub</span>";
+        b.innerText = "🛍️ Customer Mode"; n.style.display = "none"; s.style.display = "none";
+        document.getElementById("sellerView").classList.add("active"); renderSellerDashboard();
+      } else {
+        h.classList.remove("seller-theme"); document.getElementById("appLogo").innerHTML = "🛍️ Shop<span>Kart</span>";
+        b.innerText = "🏪 Seller Mode"; n.style.display = "flex"; s.style.display = "block";
+        document.getElementById("homeView").classList.add("active"); renderProducts();
+      }
+    }
+    function switchTab(id, el) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      el.classList.add("active");
+      if (id === "wishView") renderWishlist();
+      if (id === "cartView") renderCart();
+      if (id === "ordersView") renderOrders();
+    }
+    function filterCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); renderProducts();
+    }
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const list = products.filter(p => (activeCat === "All" || p.cat === activeCat) && p.name.toLowerCase().includes(q));
+      document.getElementById("productGrid").innerHTML = list.map(p => createCard(p)).join("");
+    }
+    function createCard(p) {
+      const w = wishlist.includes(p.id), off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+      return `<div class="card"><span class="wish-icon" onclick="toggleWish(${p.id})">${w ? '❤️' : '🤍'}</span><div class="prod-img">${p.icon}</div><div><div class="prod-title">${p.name}</div><span class="rating">${p.rating}</span><div class="price-row"><span class="price">₹${p.price}</span><span class="mrp">₹${p.mrp}</span><span class="off">${off}% off</span></div><button class="add-btn" onclick="addToCart(${p.id})">ADD TO CART</button></div></div>`;
+    }
+    function toggleWish(id) {
+      if (wishlist.includes(id)) wishlist = wishlist.filter(w => w !== id);
+      else { wishlist.push(id); showToast("Saved to Wishlist ❤️"); }
+      localStorage.setItem("skWish", JSON.stringify(wishlist)); renderProducts(); renderWishlist();
+    }
+    function renderWishlist() {
+      const list = products.filter(p => wishlist.includes(p.id));
+      document.getElementById("wishGrid").innerHTML = list.length ? list.map(p => createCard(p)).join("") : "<p>Your wishlist is empty!</p>";
+    }
+    function addToCart(id) {
+      const ex = cart.find(c => c.id === id);
+      if (ex) ex.qty++; else cart.push({ id, qty: 1 });
+      saveCart(); showToast("Added to Cart 🛒");
+    }
+    function updateQty(id, d) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return; item.qty += d;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      saveCart(); renderCart();
+    }
+    function saveCart() {
+      localStorage.setItem("skCart", JSON.stringify(cart));
+      document.getElementById("cartBadge").innerText = cart.reduce((s, c) => s + c.qty, 0);
+    }
+    function applyCoupon() {
+      if (document.getElementById("couponInput").value.trim().toUpperCase() === "CSE20") { discountApplied = true; showToast("20% OFF Applied! 🎉"); renderCart(); }
+      else showToast("Invalid Code! Try CSE20");
+    }
+    function renderCart() {
+      const list = document.getElementById("cartList"), bill = document.getElementById("billBox");
+      if (!cart.length) { list.innerHTML = "<p>Your cart is empty!</p>"; bill.style.display = "none"; return; }
+      bill.style.display = "block"; let sub = 0;
+      list.innerHTML = cart.map(c => {
+        const p = products.find(x => x.id === c.id); if (!p) return ""; sub += p.price * c.qty;
+        return `<div class="item-box"><div><b>${p.icon} ${p.name}</b><br><small>₹${p.price} x ${c.qty}</small></div><div class="qty-box"><button class="qty-btn" onclick="updateQty(${p.id}, -1)">-</button><b>${c.qty}</b><button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button></div></div>`;
+      }).join("");
+      const disc = discountApplied ? Math.round(sub * 0.20) : 0;
+      document.getElementById("subTotal").innerText = "₹" + sub;
+      document.getElementById("discountAmt").innerText = "-₹" + disc;
+      document.getElementById("finalTotal").innerText = "₹" + (sub - disc);
+    }
+    function placeOrder() {
+      const amt = parseInt(document.getElementById("finalTotal").innerText.replace("₹", ""));
+      const cnt = cart.reduce((s, c) => s + c.qty, 0);
+      orders.unshift({ id: "ORD" + Math.floor(1000 + Math.random() * 9000), date: new Date().toLocaleDateString(), items: cnt, amount: amt, status: "Confirmed ✅" });
+      localStorage.setItem("skOrders", JSON.stringify(orders));
+      cart = []; discountApplied = false; saveCart(); showToast("Order Placed! 🎉"); renderCart();
+    }
+    function renderOrders() {
+      document.getElementById("ordersList").innerHTML = orders.length ? orders.map(o => `<div class="item-box"><div><b>Order #${o.id}</b><br><small>${o.date} • ${o.items} Items</small></div><div style="text-align:right;"><b style="color:#388e3c;">₹${o.amount}</b><br><small style="color:#2874f0;">${o.status}</small></div></div>`).join("") : "<p>No orders yet!</p>";
+    }
+    function addNewProduct() {
+      const name = document.getElementById("pName").value.trim(), price = parseInt(document.getElementById("pPrice").value), mrp = parseInt(document.getElementById("pMrp").value) || price + 500, cat = document.getElementById("pCat").value, icon = document.getElementById("pIcon").value;
+      if (!name || !price) { showToast("Enter name & price!"); return; }
+      products.unshift({ id: Date.now(), name, cat, price, mrp, rating: "4.8 ★", icon });
+      localStorage.setItem("skProducts", JSON.stringify(products));
+      document.getElementById("pName").value = ""; document.getElementById("pPrice").value = ""; document.getElementById("pMrp").value = "";
+      showToast("Product Live! 🚀"); renderSellerDashboard();
+    }
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem("skProducts", JSON.stringify(products)); showToast("Removed!"); renderSellerDashboard();
+    }
+    function markDelivered(id) {
+      orders = orders.map(o => o.id === id ? { ...o, status: "Delivered 🚚" } : o);
+      localStorage.setItem("skOrders", JSON.stringify(orders)); showToast("Delivered!"); renderSellerDashboard();
+    }
+    function renderSellerDashboard() {
+      document.getElementById("statRev").innerText = "₹" + orders.reduce((s, o) => s + o.amount, 0);
+      document.getElementById("statOrd").innerText = orders.length;
+      document.getElementById("statProd").innerText = products.length;
+      document.getElementById("sellerOrdersList").innerHTML = orders.length ? orders.map(o => `<div class="item-box"><div><b>#${o.id}</b> (${o.items} Items)<br><small>₹${o.amount} • ${o.status}</small></div>${o.status.includes("Confirmed") ? `<button class="status-btn" onclick="markDelivered('${o.id}')">Deliver</button>` : `<small>Done</small>`}</div>`).join("") : "<p>No orders yet.</p>";
+      document.getElementById("sellerProdList").innerHTML = products.map(p => `<div class="item-box"><div><b>${p.icon} ${p.name}</b><br><small>₹${p.price} • ${p.cat}</small></div><button class="del-prod" onclick="deleteProduct(${p.id})">Delete</button></div>`).join("");
+    }
+    renderProducts(); saveCart();
+  </script>
+</body>
+</html>
+<script>
+  (function() {
+    // 1. Search bar mein Camera (📷) icon aur AI Visual Match Banner jodein
+    const searchInput = document.getElementById("searchInput");
+    if (searchInput && !document.getElementById("camInput")) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "position:relative; display:flex; align-items:center;";
+      searchInput.parentNode.insertBefore(wrap, searchInput);
+      wrap.appendChild(searchInput);
+      searchInput.style.paddingRight = "42px";
+      searchInput.placeholder = "Search or tap 📷 for Visual Search...";
+
+      const camBtn = document.createElement("button");
+      camBtn.innerHTML = "📷";
+      camBtn.style.cssText = "position:absolute; right:6px; background:#e8f0fe; border:none; padding:5px 8px; border-radius:5px; font-size:16px; cursor:pointer;";
+      
+      const camInput = document.createElement("input");
+      camInput.type = "file"; camInput.id = "camInput";
+      camInput.accept = "image/*"; camInput.capture = "environment";
+      camInput.style.display = "none";
+
+      camBtn.onclick = () => camInput.click();
+      wrap.appendChild(camBtn);
+      wrap.appendChild(camInput);
+
+      // Visual Scan Result Box
+      const banner = document.createElement("div");
+      banner.id = "aiScanBox";
+      banner.style.cssText = "display:none; margin:12px 14px; background:white; padding:12px; border-radius:10px; border:2px solid #2874f0; align-items:center; gap:12px;";
+      banner.innerHTML = `<img id="aiScanImg" style="width:52px; height:52px; border-radius:8px; object-fit:cover;"><div style="flex:1;"><span style="background:#2874f0; color:white; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:700;">✨ AI VISUAL MATCH</span><div id="aiScanText" style="font-size:13px; font-weight:700; margin-top:4px;">Scanning...</div></div><button onclick="document.getElementById('aiScanBox').style.display='none'; activeCat='All'; renderProducts();" style="border:none; background:#fee2e2; color:#dc2626; padding:5px 8px; border-radius:6px; font-weight:bold;">✕</button>`;
+      const homeView = document.getElementById("homeView");
+      homeView.insertBefore(banner, homeView.firstChild);
+
+      camInput.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          document.getElementById("aiScanImg").src = ev.target.result;
+          banner.style.display = "flex";
+          document.getElementById("aiScanText").innerText = "Scanning object features...";
+          setTimeout(() => {
+            const fn = file.name.toLowerCase();
+            let cat = "Electronics";
+            if (fn.includes("shoe") || fn.includes("bag") || fn.includes("cloth")) cat = "Fashion";
+            else if (fn.includes("watch")) cat = "Gadgets";
+            document.getElementById("aiScanText").innerText = "Matched items in " + cat + "!";
+            activeCat = cat; renderProducts();
+            showToast("Visual Search Complete! 📷✨");
+          }, 1000);
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+
+    // 2. Seller Mode mein Real Photo Upload option jodein
+    const pIcon = document.getElementById("pIcon");
+    if (pIcon && !document.getElementById("pRealPhoto")) {
+      const photoInput = document.createElement("input");
+      photoInput.type = "file"; photoInput.id = "pRealPhoto";
+      photoInput.accept = "image/*"; photoInput.className = "form-input";
+      photoInput.style.padding = "6px";
+      pIcon.parentNode.parentNode.insertBefore(photoInput, pIcon.parentNode.nextSibling);
+
+      const oldCard = window.createCard;
+      window.createCard = function(p) {
+        let html = oldCard(p);
+        if (p.realImg) {
+          html = html.replace(`<div class="prod-img">${p.icon}</div>`, `<div class="prod-img" style="padding:0; overflow:hidden; height:95px;"><img src="${p.realImg}" style="width:100%; height:100%; object-fit:cover;"></div>`);
+        }
+        return html;
+      };
+
+      const oldAdd = window.addNewProduct;
+      window.addNewProduct = function() {
+        const f = document.getElementById("pRealPhoto").files[0];
+        if (!f) { oldAdd(); return; }
+        const r = new FileReader();
+        r.onload = function(ev) {
+          oldAdd();
+          if (products.length) {
+            products[0].realImg = ev.target.result;
+            localStorage.setItem("skProducts", JSON.stringify(products));
+            renderSellerDashboard();
+          }
+        };
+        r.readAsDataURL(f);
+      };
+    }
+  })();
+</script>
+<script>
+  (function() {
+    const header = document.getElementById("mainHeader");
+    const topBar = header.querySelector(".top-bar");
+
+    // 1. Sign-In Button & User State
+    let currentUser = JSON.parse(localStorage.getItem("skUser")) || null;
+    const authBtn = document.createElement("button");
+    authBtn.id = "authBtn";
+    authBtn.style.cssText = "background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.4); padding:5px 10px; border-radius:20px; font-size:11px; font-weight:700; cursor:pointer; margin-right:6px;";
+    authBtn.innerText = currentUser ? `👤 ${currentUser.name.split(' ')[0]}` : "👤 Sign In";
+    topBar.insertBefore(authBtn, document.getElementById("modeSwitchBtn"));
+
+    // 2. Live GPS Location Bar
+    const locBar = document.createElement("div");
+    locBar.style.cssText = "font-size:12px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.18); padding:6px 10px; border-radius:6px; cursor:pointer;";
+    locBar.innerHTML = `<span id="locText">📍 ${currentUser && currentUser.address ? currentUser.address : "Tap to detect Live Delivery Location"}</span><span style="color:#ffe500; font-weight:700; font-size:11px;">DETECT ▾</span>`;
+    header.insertBefore(locBar, document.getElementById("searchBoxWrap"));
+
+    locBar.onclick = function() {
+      const locText = document.getElementById("locText");
+      if (!navigator.geolocation) {
+        locText.innerText = "📍 GPS not supported on this device";
+        return;
+      }
+      locText.innerText = "🛰️ Fetching live GPS coordinates...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(4);
+          const lon = pos.coords.longitude.toFixed(4);
+          locText.innerText = `📍 Live GPS (${lat}, ${lon}) • Express Delivery`;
+          showToast("Live Location Updated! 📍");
+        },
+        () => {
+          locText.innerText = "📍 Sector 62, Noida (Default Delivery Zone)";
+          showToast("Location access denied, using default zone");
+        }
+      );
+    };
+
+    // 3. Sign-In Modal Popup
+    const modal = document.createElement("div");
+    modal.id = "authModal";
+    modal.style.cssText = "display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:300; align-items:center; justify-content:center; padding:16px;";
+    modal.innerHTML = `
+      <div style="background:white; color:#212121; width:100%; max-width:360px; padding:18px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:16px;">👤 Customer Sign In</h3>
+          <button onclick="document.getElementById('authModal').style.display='none'" style="border:none; background:none; font-size:18px; cursor:pointer;">✕</button>
+        </div>
+        <input type="text" id="uName" class="form-input" placeholder="Full Name" value="${currentUser ? currentUser.name : ''}">
+        <input type="tel" id="uPhone" class="form-input" placeholder="Mobile Number" value="${currentUser ? currentUser.phone : ''}">
+        <input type="text" id="uAddr" class="form-input" placeholder="Delivery Address / City" value="${currentUser ? currentUser.address : ''}">
+        <button id="saveUserBtn" class="primary-btn blue-btn">Save & Sign In 🚀</button>
+      </div>`;
+    document.body.appendChild(modal);
+
+    authBtn.onclick = () => { modal.style.display = "flex"; };
+
+    document.getElementById("saveUserBtn").onclick = function() {
+      const name = document.getElementById("uName").value.trim();
+      const phone = document.getElementById("uPhone").value.trim();
+      const address = document.getElementById("uAddr").value.trim();
+      if (!name || !phone) { showToast("Enter Name & Mobile!"); return; }
+      currentUser = { name, phone, address };
+      localStorage.setItem("skUser", JSON.stringify(currentUser));
+      authBtn.innerText = `👤 ${name.split(' ')[0]}`;
+      if (address) document.getElementById("locText").innerText = `📍 ${address}`;
+      modal.style.display = "none";
+      showToast("Signed In as " + name + "! 🎉");
+    };
+  })();
+</script>
