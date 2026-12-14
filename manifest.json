@@ -1,0 +1,15 @@
+{
+  "name": "Shop Kart",
+  "short_name": "ShopKart",
+  "start_url": "/Shopkart-pro/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2874f0",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
